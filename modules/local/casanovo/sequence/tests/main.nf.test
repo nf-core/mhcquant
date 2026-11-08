@@ -1,0 +1,37 @@
+nextflow_process {
+
+    name "Test Process CASANOVO_SEQUENCE"
+    script "../main.nf"
+    process "CASANOVO_SEQUENCE"
+
+    tag "modules"
+    tag "modules_local"
+    tag "casanovo"
+    tag "casanovo/sequence"
+
+    // CPU inference takes about 7 CPU seconds per spectrum, so the module is tested as a stub only
+    test("proteomics - casanovo - mzml - stub") {
+
+        options "-stub"
+
+        when {
+            process {
+                """
+                input[0] = channel.of([
+                    [ id:'test' ],
+                    file(params.pipelines_testdata_base_path + 'mhcquant/testdata/HepG2_rep1_small.mzML', checkIfExists: true),
+                    [],
+                    []
+                ])
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert process.success },
+                { assert snapshot(process.out).match() }
+            )
+        }
+    }
+}

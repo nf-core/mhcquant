@@ -78,16 +78,14 @@ def agreement_features(db_sequence, prediction):
 
 
 def run_names(protein_ids):
-    paths = []
-    protein_ids[0].getPrimaryMSRunPath(paths)
-    return [Path(p.decode() if isinstance(p, bytes) else p).stem for p in paths]
+    return [Path(path).stem for path in protein_ids[0].getPrimaryMSRunPath()]
 
 
 def main():
     args = parse_args()
     predictions = {Path(path).stem: read_mztab(path) for path in args.mztab}
 
-    protein_ids, peptide_ids = [], []
+    protein_ids, peptide_ids = [], oms.PeptideIdentificationList()
     oms.IdXMLFile().load(args.idxml, protein_ids, peptide_ids)
     runs = run_names(protein_ids)
     missing_runs = set(runs) - set(predictions)
@@ -95,6 +93,7 @@ def main():
         raise ValueError(f"No Casanovo mzTab for runs: {sorted(missing_runs)}")
 
     n_hits = n_predicted = n_match = 0
+    annotated_ids = oms.PeptideIdentificationList()
     for peptide_id in peptide_ids:
         merge_index = int(peptide_id.getMetaValue("id_merge_index")) if peptide_id.metaValueExists("id_merge_index") else 0
         prediction = predictions[runs[merge_index]].get(peptide_id.getSpectrumReference())
@@ -108,8 +107,9 @@ def main():
             n_predicted += prediction is not None
             n_match += features["denovo_match"] == 1.0
         peptide_id.setHits(hits)
+        annotated_ids.push_back(peptide_id)
 
-    oms.IdXMLFile().store(args.output, protein_ids, peptide_ids)
+    oms.IdXMLFile().store(args.output, protein_ids, annotated_ids)
     feature_names = Path(args.feature_names).read_text()
     if feature_names and not feature_names.endswith("\n"):
         feature_names += "\n"
