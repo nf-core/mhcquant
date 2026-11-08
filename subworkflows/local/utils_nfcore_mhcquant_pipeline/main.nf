@@ -331,6 +331,7 @@ def toolCitationText() {
             "MS²PIP (Declercq et al. 2023)",
             "MS²Rescore (Declercq et al. 2022)",
             "Percolator (Käll et al. 2007)",
+            params.denovo ? "Casanovo (Yilmaz et al. 2024)" : "",
             "MapAligner (Weisser et al. 2013)",
             "FeatureFinder (Weisser et al. 2017)",
             "MultiQC (Ewels et al. 2016)",
@@ -349,6 +350,7 @@ def toolBibliographyText() {
             "<li>Declercq A, Bouwmeester R, Chiva C, et al. Updated MS²PIP web server supports cutting-edge proteomics applications. Nucleic Acids Res. 2023 Jul 5;51(W1):W338-W342. doi: /10.1093/nar/gkad335<li>",
             "<li>Declercq A, Bouwmeester R, Hirschler A, Carapito C et al. MS2Rescore: Data-Driven Rescoring Dramatically Boosts Immunopeptide Identification Rates. Mol Cell Proteomics. 2022 Aug;21(8):100266. doi: /10.1016/j.mcpro.2022.100266<li>",
             "<li>Käll, L., Canterbury, J., Weston, J. et al. Semi-supervised learning for peptide identification from shotgun proteomics datasets. Nat Methods 4, 923–925 (2007). doi: /10.1038/nmeth1113<li>",
+            params.denovo ? "<li>Yilmaz, M., Fondrie, W.E., Bittremieux, W. et al. Sequence-to-sequence translation from mass spectra to peptides with a transformer model. Nat Commun 15, 6427 (2024). doi: /10.1038/s41467-024-49731-x</li>" : "",
             "<li>Hendrik Weisser, Sven Nahnsen, Jonas Grossmann et al. An Automated Pipeline for High-Throughput Label-Free Quantitative Proteomics. Journal of Proteome Research 2013 12 (4), 1628-1644. doi: 10.1021/pr300992u<li>",
             "<li>Hendrik Weisser and Jyoti S. Choudhary, Journal of Proteome Research 2017 16 (8), 2964-2974. doi: /10.1021/acs.jproteome.7b00248<li>",
             "<li>Ewels, P., Magnusson, M., Lundin, S., & Käller, M. (2016). MultiQC: summarize analysis results for multiple tools and samples in a single report. Bioinformatics , 32(19), 3047–3048. doi: /10.1093/bioinformatics/btw354</li>"

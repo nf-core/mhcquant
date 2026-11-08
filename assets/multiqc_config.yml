@@ -186,6 +186,26 @@ custom_data:
       title: "Aligned residuals"
       xlab: "Residual [% of gradient]"
 
+  denovo_precision_coverage:
+    plot_type: "linegraph"
+    file_format: "json"
+    section_name: "De novo precision-coverage"
+    description: |
+      Casanovo de novo sequencing checked against the reported database PSMs (after FDR filtering at `--fdr_level`),
+      one line per sample and condition. PSMs are ranked by Casanovo peptide score. Precision is the share of PSMs
+      whose de novo peptide equals the database peptide (I = L, without modifications); coverage is the share of
+      reported PSMs ranked so far. A curve that stays high to a large coverage means that Casanovo agrees with the
+      database search on most reported spectra.
+    pconfig:
+      id: "denovo_precision_coverage"
+      title: "De novo precision-coverage"
+      xlab: "Coverage"
+      ylab: "Precision"
+      xmin: 0
+      xmax: 1
+      ymin: 0
+      ymax: 1
+
   epicore_length_distribution:
     file_format: "html"
     section_name: "Epicore length distribution"
@@ -221,6 +241,8 @@ sp:
     fn: "*_deeplc_rt_diff.json"
   aligned_residuals:
     fn: "*_aligned_residuals.json"
+  denovo_precision_coverage:
+    fn: "*_denovo_precision_coverage.json"
   epicore_length_distribution:
     fn: "epicore_length_distribution.html"
   epicore_intensity_histogram:
@@ -360,6 +382,11 @@ percolator:
       - "observed_retention_time_best"
       - "rt_diff_best"
       - "observed_retention_time"
+    casanovo:
+      - "casanovo_score"
+      - "denovo_match"
+      - "denovo_similarity"
+      - "denovo_matched_aa_score"
     im2deep:
       - "ccs_observed_im2deep"
       - "ccs_predicted_im2deep"

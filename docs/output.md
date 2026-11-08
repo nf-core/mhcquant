@@ -14,6 +14,7 @@ The directories listed below will be created in the results directory after the 
 - `*.mzTab` (if `--quantify` is specified)
 - `global_fdr/global.tsv` (if `--global_fdr` is specified)
 - `spectrum_library/*_speclib.tsv` (if `--generate_speclib` is specified)
+- `denovo/*.mztab` (if `--denovo` is specified)
 
 #### TSV
 
@@ -34,6 +35,10 @@ The TSV output of MHCquant is a tab-delimited file holding information about FDR
 | IM2Deep  | `ccs_observed_im2deep`                 | Observed peptide collisional cross-section (CCS) value.                                                                                                                                                                                                                                                                               |
 | IM2Deep  | `ccs_predicted_im2deep`                | Predicted peptide CCS value by IM2Deep.                                                                                                                                                                                                                                                                                               |
 | IM2Deep  | `ccs_error_im2deep`                    | Difference between observed and predicted CCS values; indicates prediction accuracy.                                                                                                                                                                                                                                                  |
+| Casanovo | `casanovo_score`                       | Casanovo peptide score of the de novo peptide of the same spectrum (0 if Casanovo reports no peptide).                                                                                                                                                                                                                               |
+| Casanovo | `denovo_match`                         | 1 if the de novo peptide equals the database peptide (without modifications, I = L), else 0.                                                                                                                                                                                                                                         |
+| Casanovo | `denovo_similarity`                    | 1 minus the edit distance between the de novo and the database peptide, divided by the length of the longer peptide.                                                                                                                                                                                                                 |
+| Casanovo | `denovo_matched_aa_score`              | Sum of the Casanovo residue scores at the de novo positions that align with the database peptide, divided by the database peptide length.                                                                                                                                                                                            |
 | Epicore  | `entire_epitope_sequence`              | Sequences of epicore groups to which the peptide belongs.                                                                                                                                                                                                                                                                             |
 | Epicore  | `core_epitope_sequence`                | Core sequences of epicore groups to which the peptide belongs.                                                                                                                                                                                                                                                                        |
 | Epicore  | `proteome_occurrence`                  | Protein accessions and positions of core epitopes.                                                                                                                                                                                                                                                                                    |
@@ -53,6 +58,10 @@ PEP  sequence  accession  best_search_engine_score[1]  retention_time  charge  m
 ```
 
 By default (only identification) the `best_search_engine_score[1]` holds the percolator q-value. If `--quantify` is specified the Comet XCorr of each peptide identification is annotated in the `best_search_engine_score[1]` column and peptide quantities in the `peptide_abundance_study_variable` columns.
+
+#### De novo sequencing
+
+If `--denovo` is specified, [Casanovo](https://casanovo.readthedocs.io) sequences all MS2 spectra of each run, independent of the database search. The `denovo` folder holds one Casanovo mzTab per run with the de novo peptide, the peptide score and the residue scores of each spectrum (`spectra_ref` holds the native spectrum ID). With `--rescoring_engine percolator`, the four Casanovo columns above are also Percolator features.
 
 #### Global FDR
 

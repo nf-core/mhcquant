@@ -14,6 +14,7 @@ include { OPENMS_IDMASSACCURACY          } from '../modules/local/openms/idmassa
 include { OPENMS_TEXTEXPORTER            } from '../modules/nf-core/openms/textexporter/main'
 include { SUMMARIZE_RESULTS              } from '../modules/local/pyopenms/summarize_results'
 include { EPICORE                        } from '../modules/local/epicore'
+include { CASANOVO_SEQUENCE              } from '../modules/local/casanovo/sequence'
 
 //
 // SUBWORKFLOW: Loaded from subworkflows/local/
@@ -88,6 +89,18 @@ workflow MHCQUANT {
     PYOPENMS_CHROMATOGRAMEXTRACTOR(ch_clean_mzml_file)
     ch_multiqc_files = ch_multiqc_files.mix(PYOPENMS_CHROMATOGRAMEXTRACTOR.out.csv.map{ meta, mzml -> mzml })
 
+    // De novo sequencing of all MS2 spectra, independent of the database search
+    if (params.denovo) {
+        CASANOVO_SEQUENCE(ch_clean_mzml_file.map { meta, mzml -> [meta, mzml] + casanovoModel(meta) })
+        CASANOVO_SEQUENCE.out.mztab
+            .map { meta, mztab -> [groupKey("${meta.sample}_${meta.condition}".toString(), meta.group_count), mztab] }
+            .groupTuple()
+            .map { key, mztabs -> [key.toString(), mztabs] }
+            .set { ch_denovo_mztabs }
+    } else {
+        ch_denovo_mztabs = channel.empty()
+    }
+
     // Prepare the comet input channel with global fasta or per-sample_condition fasta
     ch_comet_in = params.fasta ?
         ch_clean_mzml_file.combine(ch_decoy_db.map{ meta, fasta -> [fasta] }) :
@@ -142,7 +155,7 @@ workflow MHCQUANT {
     //
     // SUBWORKFLOW: RESCORE WITH MOKKAPOT OR PERCOLATOR AND FILTER BY Q-VALUE ON LOCAL/GLOBAL FDR
     //
-    RESCORE( ch_rescore_in, ch_multiqc_files )
+    RESCORE( ch_rescore_in, ch_denovo_mztabs, ch_multiqc_files )
     ch_multiqc_files = ch_multiqc_files.mix(RESCORE.out.multiqc_files)
 
     RESCORE.out.fdr_filtered_empty.subscribe { item ->
@@ -243,6 +256,7 @@ workflow MHCQUANT {
         SUMMARIZE_RESULTS.out.rt_calibration,
         SUMMARIZE_RESULTS.out.aligned_residuals,
         SUMMARIZE_RESULTS.out.frag_mass_err,
+        SUMMARIZE_RESULTS.out.denovo_precision_coverage,
         params.epicore ? EPICORE.out.stats : SUMMARIZE_RESULTS.out.epicore_input.map { meta, tsv, stats -> stats }
     )
 
@@ -309,3 +323,28 @@ workflow MHCQUANT {
     THE END
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 */
+
+/*
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    FUNCTIONS
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+*/
+
+// Casanovo weights and config for a run: timsTOF model when the MS²PIP model is a timsTOF model, else Orbitrap
+def casanovoModel(meta) {
+    if (params.casanovo_model) {
+        return [file(params.casanovo_model, checkIfExists: true), []]
+    }
+    def timstof = meta.ms2pip_model.toString().startsWith('timsTOF')
+    def ckpt = timstof ? 'casanovo_timstof_v5-2-0.ckpt' : 'casanovo_orbitrap_v5-2-0.ckpt'
+    if (params.casanovo_model_dir) {
+        return [
+            file("${params.casanovo_model_dir}/${ckpt}", checkIfExists: true),
+            timstof ? file("${params.casanovo_model_dir}/config_timstof.yaml", checkIfExists: true) : []
+        ]
+    }
+    return [
+        file("https://github.com/Noble-Lab/casanovo/releases/download/v5.2.0/${ckpt}"),
+        timstof ? file('https://raw.githubusercontent.com/Noble-Lab/casanovo/v5.2.1/casanovo/config_timstof.yaml') : []
+    ]
+}

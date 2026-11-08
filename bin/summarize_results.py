@@ -135,6 +135,24 @@ def tukey_box_stats(values, whisker_iqr=1.5):
     }
 
 
+def write_denovo_precision_coverage(data, sample, path, n_points=100):
+    """Casanovo precision-coverage curve with the reported PSMs as ground truth.
+
+    PSMs are ranked by Casanovo peptide score; precision is the share of de novo peptides equal to the
+    database peptide among the top-ranked PSMs, coverage the share of reported PSMs ranked so far.
+    """
+    ranked = data.sort_values("casanovo_score", ascending=False, kind="mergesort")
+    matches = ranked["denovo_match"].astype(float).to_numpy()
+    if matches.size == 0:
+        return
+    precision = np.cumsum(matches) / np.arange(1, matches.size + 1)
+    coverage = np.arange(1, matches.size + 1) / matches.size
+    keep = np.unique(np.linspace(0, matches.size - 1, min(n_points, matches.size)).astype(int))
+    curve = {float(f"{coverage[i]:.4g}"): float(f"{precision[i]:.4g}") for i in keep}
+    with open(path, "w") as f:
+        json.dump({"id": "denovo_precision_coverage", "data": {sample: curve}}, f, indent=4)
+
+
 def write_box_stats(values, sample, plot_id, path):
     """Write Tukey box statistics as MultiQC custom content JSON.
 
@@ -268,6 +286,9 @@ def process_file(file, prefix, quantify, keep_cols):
         if gradient > 0:
             write_box_stats(data["rt_diff_best"].astype(float) / gradient * 100, prefix,
                             "deeplc_rt_calibration", f"{prefix}_deeplc_rt_diff.json")
+
+    if {'casanovo_score', 'denovo_match'}.issubset(data.columns):
+        write_denovo_precision_coverage(data, prefix, f"{prefix}_denovo_precision_coverage.json")
 
     # Add a column with unique protein accessions next to accessions
     data.insert(data.columns.get_loc('accessions') + 1, 'unique_accessions',

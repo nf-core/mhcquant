@@ -1,0 +1,92 @@
+name: "casanovo_sequence"
+description: De novo peptide sequencing of tandem mass spectra with the Casanovo transformer model.
+keywords:
+  - de novo
+  - peptide sequencing
+  - deep learning
+  - proteomics
+  - mztab
+tools:
+  - "casanovo":
+      description: "De novo mass spectrometry peptide sequencing with a transformer model."
+      homepage: "https://casanovo.readthedocs.io"
+      documentation: "https://casanovo.readthedocs.io"
+      tool_dev_url: "https://github.com/Noble-Lab/casanovo"
+      doi: "10.1038/s41467-024-49731-x"
+      licence: ["Apache-2.0"]
+      identifier: "biotools:casanovo"
+
+input:
+  - - meta:
+        type: map
+        description: |
+          Groovy Map containing sample information
+          e.g. `[ id:'test' ]`
+    - spectra:
+        type: file
+        description: Tandem mass spectra.
+        pattern: "*.{mzML,mzXML,mgf}"
+        ontologies: []
+    - model:
+        type: file
+        description: |
+          Optional Casanovo model weights. Casanovo downloads the latest
+          compatible release weights when no file is given.
+        pattern: "*.ckpt"
+        ontologies: []
+    - config:
+        type: file
+        description: Optional Casanovo YAML configuration file.
+        pattern: "*.{yaml,yml}"
+        ontologies: []
+
+output:
+  mztab:
+    - - meta:
+          type: map
+          description: |
+            Groovy Map containing sample information
+            e.g. `[ id:'test' ]`
+      - "${prefix}.mztab":
+          type: file
+          description: De novo peptide-spectrum matches with peptide and residue scores.
+          pattern: "*.mztab"
+          ontologies: []
+  log:
+    - - meta:
+          type: map
+          description: |
+            Groovy Map containing sample information
+            e.g. `[ id:'test' ]`
+      - "${prefix}.log":
+          type: file
+          description: Casanovo log file.
+          pattern: "*.log"
+          ontologies: []
+  versions_casanovo:
+    - - ${task.process}:
+          type: string
+          description: The name of the process
+      - casanovo:
+          type: string
+          description: The name of the tool
+      - "casanovo version 2>&1 | sed -nE 's/.*Casanovo Version: ([0-9.]+).*/\\1/p'":
+          type: eval
+          description: The expression to obtain the version of the tool
+
+topics:
+  versions:
+    - - ${task.process}:
+          type: string
+          description: The name of the process
+      - casanovo:
+          type: string
+          description: The name of the tool
+      - "casanovo version 2>&1 | sed -nE 's/.*Casanovo Version: ([0-9.]+).*/\\1/p'":
+          type: eval
+          description: The expression to obtain the version of the tool
+
+authors:
+  - "@jonasscheid"
+maintainers:
+  - "@jonasscheid"
