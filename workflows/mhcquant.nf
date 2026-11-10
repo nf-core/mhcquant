@@ -337,14 +337,9 @@ def casanovoModel(meta) {
     }
     def timstof = meta.ms2pip_model.toString().startsWith('timsTOF')
     def ckpt = timstof ? 'casanovo_timstof_v5-2-0.ckpt' : 'casanovo_orbitrap_v5-2-0.ckpt'
+    def config = timstof ? file("${projectDir}/assets/casanovo/config_timstof.yaml", checkIfExists: true) : []
     if (params.casanovo_model_dir) {
-        return [
-            file("${params.casanovo_model_dir}/${ckpt}", checkIfExists: true),
-            timstof ? file("${params.casanovo_model_dir}/config_timstof.yaml", checkIfExists: true) : []
-        ]
+        return [file("${params.casanovo_model_dir}/${ckpt}", checkIfExists: true), config]
     }
-    return [
-        file("https://github.com/Noble-Lab/casanovo/releases/download/v5.2.0/${ckpt}"),
-        timstof ? file('https://raw.githubusercontent.com/Noble-Lab/casanovo/v5.2.1/casanovo/config_timstof.yaml') : []
-    ]
+    return [file("https://github.com/Noble-Lab/casanovo/releases/download/v5.2.0/${ckpt}"), config]
 }

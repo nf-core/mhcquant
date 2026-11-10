@@ -332,7 +332,7 @@
                     "format": "directory-path",
                     "fa_icon": "fas fa-folder-open",
                     "hidden": true,
-                    "description": "Local directory with `casanovo_orbitrap_v5-2-0.ckpt`, `casanovo_timstof_v5-2-0.ckpt` and `config_timstof.yaml`, used instead of downloading them."
+                    "description": "Local directory with `casanovo_orbitrap_v5-2-0.ckpt` and `casanovo_timstof_v5-2-0.ckpt`, used instead of downloading them."
                 },
                 "fdr_level": {
                     "type": "string",
