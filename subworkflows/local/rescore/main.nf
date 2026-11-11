@@ -62,7 +62,10 @@ workflow RESCORE {
                 .map { _id, meta, idxml, feature_names, mztabs -> [meta, idxml, feature_names, mztabs] }
                 .set { ch_denovo_features_input }
             PYOPENMS_DENOVOFEATURES(ch_denovo_features_input)
-            ch_featured_runs = PYOPENMS_DENOVOFEATURES.out.idxml.join(PYOPENMS_DENOVOFEATURES.out.feature_names)
+            // With --skip_denovo_rescoring the PSMs keep the de novo annotations, but Percolator gets the MS2Rescore features only
+            ch_featured_runs = PYOPENMS_DENOVOFEATURES.out.idxml.join(
+                params.skip_denovo_rescoring ? MS2RESCORE.out.feature_names : PYOPENMS_DENOVOFEATURES.out.feature_names
+            )
         } else {
             ch_featured_runs = MS2RESCORE.out.idxml.join(MS2RESCORE.out.feature_names)
         }

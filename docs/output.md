@@ -61,7 +61,7 @@ By default (only identification) the `best_search_engine_score[1]` holds the per
 
 #### De novo sequencing
 
-If `--denovo` is specified, [Casanovo](https://casanovo.readthedocs.io) sequences all MS2 spectra of each run, independent of the database search. The `denovo` folder holds one Casanovo mzTab per run with the de novo peptide, the peptide score and the residue scores of each spectrum (`spectra_ref` holds the native spectrum ID). With `--rescoring_engine percolator`, the four Casanovo columns above are also Percolator features.
+If `--denovo` is specified, [Casanovo](https://casanovo.readthedocs.io) sequences all MS2 spectra of each run, independent of the database search. The `denovo` folder holds one Casanovo mzTab per run with the de novo peptide, the peptide score and the residue scores of each spectrum (`spectra_ref` holds the native spectrum ID). With `--rescoring_engine percolator`, the four Casanovo columns above are also Percolator features. Use `--skip_denovo_rescoring` to keep these columns in the result TSV without giving them to Percolator.
 
 #### Global FDR
 
