@@ -2,11 +2,21 @@
 
 # Written by Jonas Scheid and released under MIT license.
 
-from typing import Tuple
-from pyopenms import *
-import pandas as pd
-import numpy as np
 import argparse
+from typing import Tuple
+
+import numpy as np
+import pandas as pd
+from pyopenms import (
+    IdXMLFile,
+    MSExperiment,
+    MSSpectrum,
+    MzMLFile,
+    PeptideIdentification,
+    SpectrumAlignment,
+    SpectrumLookup,
+    TheoreticalSpectrumGenerator,
+)
 
 
 def parse_arguments() -> Tuple[argparse.ArgumentParser, argparse.Namespace]:
@@ -147,8 +157,33 @@ def __main__():
     peptide_ids = []
     # Each peptide ID should only contain one hit in the FDR_filtered idXML
     IdXMLFile().load(args.filtered_idXML, protein_ids, peptide_ids)
-    # Get the list of mzML files that have been merged together by IDmerger previously
+    # id_merge_index refers to the spectra_data list of a single merged run.
+    # The default IDMerger mode only annotates file_origin, so both options
+    # below are needed to create the mapping used here.
+    merge_help = (
+        "Create the idXML with OpenMS IDMerger with 'merge_proteins_add_PSMs'"
+        " and 'annotate_file_origin' enabled."
+    )
+    if len(protein_ids) != 1:
+        parser.error("The idXML must contain exactly one merged identification run. " + merge_help)
+    if not protein_ids[0].metaValueExists("spectra_data"):
+        parser.error("The merged identification run is missing 'spectra_data'. " + merge_help)
     filenames = [filename.decode("utf-8") for filename in protein_ids[0].getMetaValue("spectra_data")]
+    if len(filenames) != len(args.input):
+        parser.error(
+            f"The idXML references {len(filenames)} spectra data file(s), but"
+            f" {len(args.input)} mzML file(s) were provided. Provide all referenced"
+            " mzML files in the order recorded in 'spectra_data'."
+        )
+    for peptide_id in peptide_ids:
+        if not peptide_id.metaValueExists("id_merge_index"):
+            parser.error("A peptide identification is missing 'id_merge_index'. " + merge_help)
+        file_index = peptide_id.getMetaValue("id_merge_index")
+        if not isinstance(file_index, int) or not 0 <= file_index < len(filenames):
+            parser.error(
+                f"Invalid 'id_merge_index' {file_index!r}: expected an integer from"
+                f" 0 to {len(filenames) - 1} indexing the merged 'spectra_data' list."
+            )
     # Define empty lists that collect all the necessary information, which is comprised in DataFrames
     ions = []
     spectra_mz = []
@@ -166,7 +201,7 @@ def __main__():
     p.setValue("is_relative_tolerance", "false")  # false == Da, true == ppm
     spa.setParameters(p)
 
-    for file in args.input:
+    for file_index, file in enumerate(args.input):
         # Load the mzML files into the pyopenms structure
         exp = MSExperiment()
         MzMLFile().load(file, exp)
@@ -176,7 +211,7 @@ def __main__():
         # Iterate over the FDR filtered peptideIDs
         for peptide_id in peptide_ids:
             # Check if the PeptideHit originates from the current mzML file
-            if file.split("/")[-1] != filenames[peptide_id.getMetaValue("id_merge_index")]:
+            if file_index != peptide_id.getMetaValue("id_merge_index"):
                 continue
             # Access raw spectrum via the spectrum native ID
             spectrum = exp.getSpectrum(spectrum_lookup.findByNativeID(peptide_id.getMetaValue("spectrum_reference")))
@@ -214,7 +249,10 @@ def __main__():
 
             is_matching_ion.append(is_matching_ion_peptide)
 
-        spectra_filename.append(np.repeat(file, len(flatten(spectra_mz)) - len(flatten(spectra_filename))))
+        # Report the original file name recorded in the idXML (resolved via
+        # id_merge_index).
+        filename = filenames[file_index]
+        spectra_filename.append(np.repeat(filename, len(flatten(spectra_mz)) - len(flatten(spectra_filename))))
 
     # Save information of matching ions
     matching_ions = pd.DataFrame.from_records(
