@@ -16,8 +16,8 @@ process OPENMSTHIRDPARTY_PERCOLATORADAPTER {
     output:
     tuple val(meta), path("${prefix}.idXML"), emit: idxml
     tuple val(meta), path("*_feature_weights.tsv"), emit: feature_weights, optional: true
-    tuple val("${task.process}"), val('PercolatorAdapter'), eval("PercolatorAdapter --help 2>&1 | grep -oP '^Version: \\K[0-9.]+'"), emit: versions_percolatoradapter, topic: versions
-    tuple val("${task.process}"), val('percolator'), eval("percolator -h 2>&1 | grep -oP 'version \\K[0-9.]+'"), emit: versions_percolator, topic: versions
+    tuple val("${task.process}"), val('PercolatorAdapter'), eval("PercolatorAdapter --help 2>&1 | grep -oE '^Version: [0-9.]+' | cut -d ' ' -f 2"), emit: versions_percolatoradapter, topic: versions
+    tuple val("${task.process}"), val('percolator'), eval("percolator -h 2>&1 | grep -oE 'version [0-9.]+' | cut -d ' ' -f 2"), emit: versions_percolator, topic: versions
 
     when:
     task.ext.when == null || task.ext.when

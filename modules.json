@@ -113,7 +113,8 @@
                     "openmsthirdparty/percolatoradapter": {
                         "branch": "master",
                         "git_sha": "fadc5dc15d34bafe16d465685a2c9b782f9708bc",
-                        "installed_by": ["modules"]
+                        "installed_by": ["modules"],
+                        "patch": "modules/nf-core/openmsthirdparty/percolatoradapter/openmsthirdparty-percolatoradapter.diff"
                     },
                     "parsesdrf/convert": {
                         "branch": "master",
