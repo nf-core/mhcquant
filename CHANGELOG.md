@@ -8,6 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### `Added`
 
 - Added a `USI` column to the result TSV [#494](https://github.com/nf-core/mhcquant/pull/494)
+- Added Casanovo de novo sequencing with `--denovo`: one mzTab per run in `denovo/`, four de novo agreement features for Percolator and the result TSV, and a de novo precision-coverage plot in MultiQC. `--skip_denovo_rescoring` keeps the de novo output but leaves the features out of Percolator [#503](https://github.com/nf-core/mhcquant/pull/503)
 
 ### `Fixed`
 

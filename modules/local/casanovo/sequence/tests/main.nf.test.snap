@@ -1,0 +1,59 @@
+{
+    "proteomics - casanovo - mzml - stub": {
+        "content": [
+            {
+                "0": [
+                    [
+                        {
+                            "id": "test"
+                        },
+                        "HepG2_rep1_small.mztab:md5,d41d8cd98f00b204e9800998ecf8427e"
+                    ]
+                ],
+                "1": [
+                    [
+                        {
+                            "id": "test"
+                        },
+                        "HepG2_rep1_small.log:md5,d41d8cd98f00b204e9800998ecf8427e"
+                    ]
+                ],
+                "2": [
+                    [
+                        "CASANOVO_SEQUENCE",
+                        "casanovo",
+                        "5.2.1"
+                    ]
+                ],
+                "log": [
+                    [
+                        {
+                            "id": "test"
+                        },
+                        "HepG2_rep1_small.log:md5,d41d8cd98f00b204e9800998ecf8427e"
+                    ]
+                ],
+                "mztab": [
+                    [
+                        {
+                            "id": "test"
+                        },
+                        "HepG2_rep1_small.mztab:md5,d41d8cd98f00b204e9800998ecf8427e"
+                    ]
+                ],
+                "versions_casanovo": [
+                    [
+                        "CASANOVO_SEQUENCE",
+                        "casanovo",
+                        "5.2.1"
+                    ]
+                ]
+            }
+        ],
+        "timestamp": "2026-12-03T13:16:50.390241376",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "25.10.4"
+        }
+    }
+}

@@ -7,6 +7,7 @@
 //
 
 include { MS2RESCORE                                                  } from '../../../modules/local/ms2rescore'
+include { PYOPENMS_DENOVOFEATURES                                     } from '../../../modules/local/pyopenms/denovo_features'
 include { OPENMS_PSMFEATUREEXTRACTOR                                  } from '../../../modules/nf-core/openms/psmfeatureextractor/main'
 include {
     OPENMS_PERCOLATORADAPTER ;
@@ -28,6 +29,7 @@ include {
 workflow RESCORE {
     take:
     ch_merged_runs
+    ch_denovo_mztabs // channel: [ group id, [ mztab ] ], empty without --denovo
     ch_multiqc_files
 
     main:
@@ -36,6 +38,9 @@ workflow RESCORE {
 
     if (params.rescoring_engine == 'mokapot') {
         log.warn("The rescoring engine is set to mokapot. This rescoring engine currently only supports psm-level-fdr via ms2rescore.")
+        if (params.denovo) {
+            log.warn("De novo features are only used with --rescoring_engine percolator. Casanovo results are written to the denovo folder only.")
+        }
         if (params.global_fdr) {
             log.warn("Global FDR is currently not supported by mokapot. The global_fdr parameter will be ignored.")
         }
@@ -48,10 +53,26 @@ workflow RESCORE {
         ch_filter_q_value = OPENMS_IDFILTER_Q_VALUE.out.filtered
     }
     else {
+        // Add Casanovo agreement features to the MS2Rescore features
+        if (params.denovo) {
+            MS2RESCORE.out.idxml
+                .join(MS2RESCORE.out.feature_names)
+                .map { meta, idxml, feature_names -> [meta.id, meta, idxml, feature_names] }
+                .join(ch_denovo_mztabs)
+                .map { _id, meta, idxml, feature_names, mztabs -> [meta, idxml, feature_names, mztabs] }
+                .set { ch_denovo_features_input }
+            PYOPENMS_DENOVOFEATURES(ch_denovo_features_input)
+            // With --skip_denovo_rescoring the PSMs keep the de novo annotations, but Percolator gets the MS2Rescore features only
+            ch_featured_runs = PYOPENMS_DENOVOFEATURES.out.idxml.join(
+                params.skip_denovo_rescoring ? MS2RESCORE.out.feature_names : PYOPENMS_DENOVOFEATURES.out.feature_names
+            )
+        } else {
+            ch_featured_runs = MS2RESCORE.out.idxml.join(MS2RESCORE.out.feature_names)
+        }
+
         // Extract PSM features for Percolator
-        // Read MS2Rescore feature names into meta so the nf-core module stays generic; -extra is set via ext.args
-        MS2RESCORE.out.idxml
-            .join(MS2RESCORE.out.feature_names)
+        // Read the feature names into meta so the nf-core module stays generic; -extra is set via ext.args
+        ch_featured_runs
             .map { meta, idxml, feature_names ->
                 def extra = feature_names.readLines().drop(1).findAll { it.contains('\t') }.collect { it.split('\t', -1) }.findAll { !it[0].contains('psm_file') }.collect { it[1] }
                 [meta + [extra_features: extra.join(' ')], idxml]

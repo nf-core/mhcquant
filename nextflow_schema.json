@@ -314,6 +314,32 @@
                     "default": 0.15,
                     "description": "Specify the number or percentage of PSMs that should be used for calibration of the DeepLC model."
                 },
+                "denovo": {
+                    "type": "boolean",
+                    "fa_icon": "fas fa-dna",
+                    "description": "Run Casanovo de novo sequencing on all MS2 spectra.",
+                    "help_text": "Writes one Casanovo mzTab per run to `denovo/`. With `--rescoring_engine percolator`, it also adds four de novo agreement features per PSM to Percolator and to the result TSV."
+                },
+                "skip_denovo_rescoring": {
+                    "type": "boolean",
+                    "fa_icon": "fas fa-forward",
+                    "description": "Do not give the de novo agreement features to Percolator.",
+                    "help_text": "With `--denovo`, Casanovo still writes the mzTabs to `denovo/`, and the result TSV and MultiQC report still show the de novo features. Percolator then rescores with the MS2Rescore features only."
+                },
+                "casanovo_model": {
+                    "type": "string",
+                    "fa_icon": "fas fa-file-code",
+                    "hidden": true,
+                    "description": "Path or URL to Casanovo model weights (.ckpt) for all runs.",
+                    "help_text": "By default, each run gets the Casanovo v5.2.0 timsTOF weights and config when its MS²PIP model is a timsTOF model, and the Orbitrap weights otherwise."
+                },
+                "casanovo_model_dir": {
+                    "type": "string",
+                    "format": "directory-path",
+                    "fa_icon": "fas fa-folder-open",
+                    "hidden": true,
+                    "description": "Local directory with `casanovo_orbitrap_v5-2-0.ckpt` and `casanovo_timstof_v5-2-0.ckpt`, used instead of downloading them."
+                },
                 "fdr_level": {
                     "type": "string",
                     "fa_icon": "fas fa-rectangle-code",

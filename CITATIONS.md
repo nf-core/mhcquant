@@ -24,6 +24,10 @@
 
   > Eng JK, Hoopmann MR, Jahan TA, Egertson JD, Noble WS, MacCoss MJ. A Deeper Look into Comet—Implementation and Features. Journal of the American Society for Mass Spectrometry 26,11 1865-1874 (2015). doi: 10.1007/s13361-015-1179-x. PMID: 26115965
 
+- [Casanovo](https://doi.org/10.1038/s41467-024-49731-x)
+
+  > Yilmaz M, Fondrie WE, Bittremieux W, Melendez CF, Nelson R, Ananth V, Oh S, Noble WS. Sequence-to-sequence translation from mass spectra to peptides with a transformer model. Nature Communications 15, 6427 (2024). doi: 10.1038/s41467-024-49731-x.
+
 - [DeepLC](https://pubmed.ncbi.nlm.nih.gov/34711972/)
 
   > Bouwmeester R, Gabriels R, Hulstaert N, Martens L, Degroeve S. DeepLC can predict retention times for peptides that carry as-yet unseen modifications. Nature Methods 18,11 1363-1369 (2021). doi:1 0.1038/s41592-021-01301-5. PMID: 34711972

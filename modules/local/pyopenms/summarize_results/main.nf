@@ -19,6 +19,7 @@ process SUMMARIZE_RESULTS {
     path '*_deeplc_rt_diff.json'                                , emit: rt_calibration, optional: true
     path '*_aligned_residuals.json'                             , emit: aligned_residuals, optional: true
     path '*_frag_mass_err.json'                                 , emit: frag_mass_err, optional: true
+    path '*_denovo_precision_coverage.json'                     , emit: denovo_precision_coverage, optional: true
     tuple val(meta), path('*.tsv'), path('*_general_stats.csv') , emit: epicore_input
     tuple val("${task.process}"), val('pyopenms'), eval("pip show pyopenms | grep Version | sed 's/Version: //'"), topic: versions
 

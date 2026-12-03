@@ -1,0 +1,9 @@
+2026-11-08 15:50:05,757 INFO [casanovo/MainProcess] utils.log_system_info : ======= System Information =======
+2026-11-08 15:50:05,757 INFO [casanovo/MainProcess] utils.log_system_info : Executed Command: /mnt/volume/bin/miniconda3/envs/casanovo/bin/casanovo version
+2026-11-08 15:50:05,758 INFO [casanovo/MainProcess] utils.log_system_info : Host Machine: jonas-ubuntu
+2026-11-08 15:50:05,758 INFO [casanovo/MainProcess] utils.log_system_info : OS: Linux
+2026-11-08 15:50:05,758 INFO [casanovo/MainProcess] utils.log_system_info : OS Version: #208-Ubuntu SMP Fri Sep 4 10:22:38 UTC 2026
+2026-11-08 15:50:05,758 INFO [casanovo/MainProcess] utils.log_system_info : Python Version: 3.11.18
+2026-11-08 15:50:05,758 INFO [casanovo/MainProcess] utils.log_system_info : Casanovo Version: 5.2.1
+2026-11-08 15:50:05,758 INFO [casanovo/MainProcess] utils.log_system_info : Depthcharge Version: 0.4.10
+2026-11-08 15:50:05,758 INFO [casanovo/MainProcess] utils.log_system_info : PyTorch Version: 2.15.0+cpu
