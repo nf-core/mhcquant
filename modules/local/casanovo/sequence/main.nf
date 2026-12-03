@@ -13,7 +13,7 @@ process CASANOVO_SEQUENCE {
     output:
     tuple val(meta), path("${prefix}.mztab"), emit: mztab
     tuple val(meta), path("${prefix}.log"), emit: log
-    tuple val("${task.process}"), val('casanovo'), eval("casanovo version 2>&1 | sed -nE 's/.*Casanovo Version: ([0-9.]+).*/\\1/p'"), emit: versions_casanovo, topic: versions
+    tuple val("${task.process}"), val('casanovo'), eval("HOME=\$PWD casanovo version 2>&1 | sed -nE 's/.*Casanovo Version: ([0-9.]+).*/\\1/p'"), emit: versions_casanovo, topic: versions
 
     when:
     task.ext.when == null || task.ext.when

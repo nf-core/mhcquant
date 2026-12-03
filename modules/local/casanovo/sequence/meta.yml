@@ -70,7 +70,7 @@ output:
       - casanovo:
           type: string
           description: The name of the tool
-      - "casanovo version 2>&1 | sed -nE 's/.*Casanovo Version: ([0-9.]+).*/\\1/p'":
+      - "HOME=$PWD casanovo version 2>&1 | sed -nE 's/.*Casanovo Version: ([0-9.]+).*/\\1/p'":
           type: eval
           description: The expression to obtain the version of the tool
 
@@ -82,7 +82,7 @@ topics:
       - casanovo:
           type: string
           description: The name of the tool
-      - "casanovo version 2>&1 | sed -nE 's/.*Casanovo Version: ([0-9.]+).*/\\1/p'":
+      - "HOME=$PWD casanovo version 2>&1 | sed -nE 's/.*Casanovo Version: ([0-9.]+).*/\\1/p'":
           type: eval
           description: The expression to obtain the version of the tool
 
